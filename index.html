@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RightTouch — Client Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:      #1A1612;
+  --gold:      #C9973A;
+  --gold-lt:   #E8C87A;
+  --white:     #FFFFFF;
+  --warm-gray: #E8E2D9;
+  --mid-gray:  #9A9189;
+  --light-gray:#F5F3EF;
+  --ink:       #1A1612;
+
+  --blue:      #1E4A72;
+  --blue-lt:   #EAF1FA;
+  --amber:     #C9731A;
+  --amber-lt:  #FDF0E4;
+  --purple:    #4A2D72;
+  --purple-lt: #F0EAFA;
+  --green:     #2E6B45;
+  --green-lt:  #EAF4EE;
+  --red:       #8B2D2D;
+  --red-lt:    #FAECEC;
+  --slate:     #3D3D3D;
+  --slate-lt:  #F0F0F0;
+
+  --radius:    10px;
+  --shadow:    0 2px 16px rgba(26,22,18,0.10);
+}
+
+html, body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ───────────────────────────────────────────────── */
+.header {
+  background: var(--navy);
+  padding: 20px 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid rgba(201,151,58,0.2);
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.refresh-btn {
+  background: none;
+  border: 1px solid rgba(201,151,58,0.35);
+  color: var(--gold);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.refresh-btn:active { background: rgba(201,151,58,0.15); }
+
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+
+.header-sub {
+  font-size: 12px;
+  color: var(--mid-gray);
+  padding-bottom: 16px;
+}
+
+/* ── TABS ─────────────────────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 0;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.tab {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--mid-gray);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.tab.active {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ── MAIN CONTENT ─────────────────────────────────────────── */
+.content {
+  padding: 18px 16px 100px;
+}
+
+/* ── LOADING / ERROR ──────────────────────────────────────── */
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 14px;
+  color: var(--mid-gray);
+  font-size: 14px;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(201,151,58,0.2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-box {
+  background: rgba(139,45,45,0.15);
+  border: 1px solid rgba(139,45,45,0.35);
+  border-radius: var(--radius);
+  padding: 16px;
+  color: #f8a5a5;
+  font-size: 13px;
+  text-align: center;
+  margin: 20px 0;
+}
+
+/* ── SCORECARD ROW ────────────────────────────────────────── */
+.scorecard-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.scorecard-total {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(201,151,58,0.15), rgba(201,151,58,0.08));
+  border: 1px solid rgba(201,151,58,0.3);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scorecard-total-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.scorecard-total-label {
+  text-align: right;
+}
+.scorecard-total-label .label-main {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  display: block;
+}
+.scorecard-total-label .label-sub {
+  font-size: 11px;
+  color: var(--mid-gray);
+}
+
+.scorecard-chip {
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.chip-count { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; line-height: 1; }
+.chip-label { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+.chip-pct   { font-size: 12px; opacity: 0.7; }
+
+/* Status chip colors */
+.chip-new      { background: var(--blue-lt);   color: var(--blue);   border: 1px solid rgba(30,74,114,0.2); }
+.chip-progress { background: var(--amber-lt);  color: var(--amber);  border: 1px solid rgba(201,115,26,0.2); }
+.chip-review   { background: var(--purple-lt); color: var(--purple); border: 1px solid rgba(74,45,114,0.2); }
+.chip-complete { background: var(--green-lt);  color: var(--green);  border: 1px solid rgba(46,107,69,0.2); }
+.chip-hold     { background: var(--slate-lt);  color: var(--slate);  border: 1px solid rgba(61,61,61,0.2); }
+
+/* ── SECTION LABEL ────────────────────────────────────────── */
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(201,151,58,0.2);
+}
+
+/* ── SEARCH / FILTER ──────────────────────────────────────── */
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.search-box {
+  flex: 1;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: var(--white);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 14px;
+  padding: 9px 14px;
+  outline: none;
+  transition: border 0.2s;
+}
+.search-box::placeholder { color: var(--mid-gray); }
+.search-box:focus { border-color: rgba(201,151,58,0.5); }
+
+.filter-select {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: var(--white);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 13px;
+  padding: 9px 10px;
+  outline: none;
+}
+.filter-select option { background: #2a2520; color: var(--white); }
+
+/* ── CLIENT CARD ──────────────────────────────────────────── */
+.client-list { display: flex; flex-direction: column; gap: 10px; }
+
+.client-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: all 0.18s;
+  cursor: pointer;
+}
+.client-card.expanded {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(201,151,58,0.25);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card-org {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--white);
+  line-height: 1.3;
+  flex: 1;
+}
+
+.card-contact {
+  font-size: 12px;
+  color: var(--mid-gray);
+  margin-top: 2px;
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pill-new      { background: var(--blue-lt);   color: var(--blue); }
+.pill-progress { background: var(--amber-lt);  color: var(--amber); }
+.pill-review   { background: var(--purple-lt); color: var(--purple); }
+.pill-complete { background: var(--green-lt);  color: var(--green); }
+.pill-hold     { background: var(--slate-lt);  color: var(--slate); }
+
+/* ── PROGRESS BARS ────────────────────────────────────────── */
+.overall-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.bar-pct {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  min-width: 34px;
+  text-align: right;
+}
+
+/* ── EXPANDED DETAILS ─────────────────────────────────────── */
+.card-detail {
+  display: none;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.client-card.expanded .card-detail { display: block; }
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.phase-item {
+  background: rgba(255,255,255,0.04);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.phase-name { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mid-gray); margin-bottom: 4px; }
+.phase-bar  { height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 3px; }
+.phase-pct  { font-size: 11px; font-weight: 600; }
+
+/* phase colors */
+.phase-intake     .phase-pct { color: var(--blue); }
+.phase-compliance .phase-pct { color: var(--amber); }
+.phase-auth       .phase-pct { color: var(--purple); }
+.phase-leadership .phase-pct { color: var(--green); }
+.phase-immediate  .phase-pct { color: var(--red); }
+
+.phase-intake     .bar-fill { background: var(--blue); }
+.phase-compliance .bar-fill { background: var(--amber); }
+.phase-auth       .bar-fill { background: var(--purple); }
+.phase-leadership .bar-fill { background: var(--green); }
+.phase-immediate  .bar-fill { background: var(--red); }
+
+/* ── FINANCE SECTION ──────────────────────────────────────── */
+.fin-block {
+  background: rgba(201,151,58,0.07);
+  border: 1px solid rgba(201,151,58,0.18);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.fin-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.fin-row:last-child { border-bottom: none; }
+
+.fin-label { color: var(--mid-gray); }
+.fin-value { font-weight: 600; color: var(--white); }
+.fin-value.outstanding { color: #f28b82; }
+.fin-value.paid        { color: var(--green-lt); }
+.fin-value.zero        { color: var(--mid-gray); }
+
+.payments-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.payment-chip {
+  border-radius: 6px;
+  padding: 7px 8px;
+  text-align: center;
+  font-size: 11px;
+}
+.payment-chip .p-label { color: var(--mid-gray); font-size: 10px; margin-bottom: 2px; }
+.payment-chip .p-amt   { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+.payment-chip .p-status{ font-size: 10px; }
+
+.p-received { background: rgba(46,107,69,0.15); border: 1px solid rgba(46,107,69,0.25); color: var(--green-lt); }
+.p-pending  { background: rgba(201,115,26,0.12); border: 1px solid rgba(201,115,26,0.22); color: var(--amber-lt); }
+.p-overdue  { background: rgba(139,45,45,0.15);  border: 1px solid rgba(139,45,45,0.25); color: #f8a5a5; }
+.p-empty    { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); color: var(--mid-gray); }
+
+.no-finance {
+  color: var(--mid-gray);
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+  padding: 8px;
+}
+
+/* ── FINANCE TAB VIEW ─────────────────────────────────────── */
+.fin-table-wrap { display: flex; flex-direction: column; gap: 10px; }
+
+.fin-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.fin-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.fin-card-org { font-weight: 600; font-size: 15px; color: var(--white); }
+.fin-card-total { font-size: 13px; color: var(--mid-gray); }
+
+.outstanding-badge {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.badge-clear { background: var(--green-lt); color: var(--green); }
+.badge-owed  { background: rgba(139,45,45,0.15); color: #f28b82; border: 1px solid rgba(139,45,45,0.3); }
+
+.collected-bar-wrap {
+  margin-top: 10px;
+}
+.collected-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--mid-gray);
+  margin-bottom: 4px;
+}
+.collected-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+.collected-fill { height: 100%; background: var(--green); border-radius: 3px; }
+
+/* ── UPDATED TIMESTAMP ────────────────────────────────────── */
+.updated-at {
+  text-align: center;
+  font-size: 11px;
+  color: var(--mid-gray);
+  margin-top: 20px;
+}
+
+/* ── EMPTY STATE ──────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  color: var(--mid-gray);
+  font-size: 14px;
+  padding: 40px 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo-text">RightTouch Solutions</div>
+    <button class="refresh-btn" onclick="loadData()">↺ Refresh</button>
+  </div>
+  <h1>Client Dashboard</h1>
+  <div class="header-sub" id="updated-sub">Nonprofit Launch Lab · Live View</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tracker')">📋 Tracker</button>
+    <button class="tab" onclick="switchTab('finance')">💰 Finance</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- LOADING STATE -->
+  <div class="loading-wrap" id="loading">
+    <div class="spinner"></div>
+    <span>Loading client data…</span>
+  </div>
+
+  <!-- ERROR STATE -->
+  <div id="error-box" class="error-box" style="display:none;"></div>
+
+  <!-- TRACKER TAB -->
+  <div id="tab-tracker" style="display:none;">
+    <div class="scorecard-row" id="scorecards"></div>
+    <div class="section-label">Active Engagements</div>
+    <div class="controls">
+      <input class="search-box" type="search" id="search" placeholder="Search clients…" oninput="renderClients()">
+      <select class="filter-select" id="filter-status" onchange="renderClients()">
+        <option value="">All</option>
+        <option value="New Client">New</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Under Review">Review</option>
+        <option value="Complete">Complete</option>
+        <option value="On Hold">On Hold</option>
+      </select>
+    </div>
+    <div class="client-list" id="client-list"></div>
+  </div>
+
+  <!-- FINANCE TAB -->
+  <div id="tab-finance" style="display:none;">
+    <div class="section-label">Financial Overview</div>
+    <div class="fin-table-wrap" id="fin-list"></div>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIGURATION ─────────────────────────────────────────────
+// Replace this URL with your deployed Apps Script Web App URL
+const API_URL = 'https://script.google.com/macros/s/AKfycbzGVTt2QUgvOTR1IPk9irdLkqXfIPZWjTBX2xOyawD2E7qlEETzw0-5nQ1VXqT0MeJL/exec';
+
+// ── STATE ──────────────────────────────────────────────────────
+let allClients = [];
+let currentTab = 'tracker';
+
+// ── INIT ───────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', loadData);
+
+async function loadData() {
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('tab-tracker').style.display = 'none';
+  document.getElementById('tab-finance').style.display = 'none';
+  document.getElementById('error-box').style.display = 'none';
+
+  try {
+    const res  = await fetch(API_URL);
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error);
+
+    allClients = data.clients || [];
+    renderScorecards(data.scorecards);
+    renderClients();
+    renderFinance();
+
+    const ts = data.generated ? new Date(data.generated).toLocaleString('en-US',{ month:'short',day:'numeric',hour:'numeric',minute:'2-digit' }) : '';
+    document.getElementById('updated-sub').textContent = 'Nonprofit Launch Lab  ·  Updated ' + ts;
+
+    document.getElementById('loading').style.display = 'none';
+    showTab(currentTab);
+
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    const box = document.getElementById('error-box');
+    box.style.display = 'block';
+    box.innerHTML = '⚠️ Could not load data.<br><small>' + err.message + '</small><br><br><button class="refresh-btn" onclick="loadData()">Try again</button>';
+  }
+}
+
+// ── TABS ────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  showTab(tab);
+}
+
+function showTab(tab) {
+  document.getElementById('tab-tracker').style.display = tab === 'tracker' ? 'block' : 'none';
+  document.getElementById('tab-finance').style.display = tab === 'finance' ? 'block' : 'none';
+}
+
+// ── SCORECARDS ─────────────────────────────────────────────────
+function renderScorecards(sc) {
+  const total  = sc.total || 0;
+  const counts = sc.counts || {};
+
+  const chips = [
+    { key: 'New Client',   cls: 'chip-new',      label: 'New'        },
+    { key: 'In Progress',  cls: 'chip-progress',  label: 'In Progress'},
+    { key: 'Under Review', cls: 'chip-review',    label: 'Review'     },
+    { key: 'Complete',     cls: 'chip-complete',  label: 'Complete'   },
+    { key: 'On Hold',      cls: 'chip-hold',      label: 'On Hold'    },
+  ];
+
+  let html = `
+    <div class="scorecard-total">
+      <div class="scorecard-total-num">${total}</div>
+      <div class="scorecard-total-label">
+        <span class="label-main">Active Clients</span>
+        <span class="label-sub">Total Engagements</span>
+      </div>
+    </div>
+  `;
+
+  chips.forEach(c => {
+    const count = counts[c.key] || 0;
+    const pct   = total > 0 ? Math.round((count / total) * 100) : 0;
+    html += `
+      <div class="scorecard-chip ${c.cls}">
+        <div class="chip-count">${count}</div>
+        <div class="chip-label">${c.label}</div>
+        <div class="chip-pct">${pct}% of clients</div>
+      </div>
+    `;
+  });
+
+  document.getElementById('scorecards').innerHTML = html;
+}
+
+// ── CLIENT LIST ─────────────────────────────────────────────────
+function renderClients() {
+  const search = (document.getElementById('search').value || '').toLowerCase();
+  const status = document.getElementById('filter-status').value;
+
+  const filtered = allClients.filter(c => {
+    const matchSearch = !search ||
+      (c.org     && c.org.toLowerCase().includes(search)) ||
+      (c.contact && c.contact.toLowerCase().includes(search));
+    const matchStatus = !status || c.status === status;
+    return matchSearch && matchStatus;
+  });
+
+  if (filtered.length === 0) {
+    document.getElementById('client-list').innerHTML = '<div class="empty-state">No clients match your search.</div>';
+    return;
+  }
+
+  document.getElementById('client-list').innerHTML = filtered.map(c => clientCard(c)).join('');
+}
+
+function clientCard(c) {
+  const overall = c.overall !== null ? c.overall : 0;
+  const pillCls = statusPillClass(c.status);
+
+  const phases = [
+    { label: '📋 Intake',      val: c.intake,     cls: 'phase-intake' },
+    { label: '⚖️ Compliance',  val: c.compliance, cls: 'phase-compliance' },
+    { label: '🔑 Auth',        val: c.auth,       cls: 'phase-auth' },
+    { label: '🏛️ Leadership',  val: c.leadership, cls: 'phase-leadership' },
+    { label: '⚡ Immediate',   val: c.immediate,  cls: 'phase-immediate' },
+  ];
+
+  const phaseHTML = phases.map(p => {
+    const pct = p.val !== null ? p.val : 0;
+    return `
+      <div class="phase-item ${p.cls}">
+        <div class="phase-name">${p.label}</div>
+        <div class="phase-bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="phase-pct">${p.val !== null ? pct + '%' : '—'}</div>
+      </div>`;
+  }).join('');
+
+  const finHTML = financeDetail(c.finance, c.contractTotal);
+
+  return `
+    <div class="client-card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div>
+          <div class="card-org">${c.org}</div>
+          <div class="card-contact">${c.contact || ''} ${c.type ? '· ' + c.type : ''}</div>
+        </div>
+        <div class="status-pill ${pillCls}">${c.status || '—'}</div>
+      </div>
+      <div class="overall-bar">
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${overall}%;background:${overallColor(overall)}"></div>
+        </div>
+        <div class="bar-pct">${c.overall !== null ? overall + '%' : '—'}</div>
+      </div>
+
+      <div class="card-detail">
+        <div class="phase-grid">${phaseHTML}</div>
+        <div class="section-label" style="margin-bottom:8px;">Financial</div>
+        ${finHTML}
+        ${c.notes ? '<div style="font-size:12px;color:var(--mid-gray);margin-top:10px;font-style:italic;">📝 ' + c.notes + '</div>' : ''}
+      </div>
+    </div>`;
+}
+
+function financeDetail(fin, contractTotal) {
+  if (!fin) {
+    return '<div class="no-finance">No billing data on file</div>';
+  }
+
+  const contract    = fin.contractTotal || 0;
+  const outstanding = fin.outstanding   || 0;
+  const collected   = contract - outstanding;
+
+  const payments = [
+    { label: 'P1', amt: fin.p1Amount, status: fin.p1Status },
+    { label: 'P2', amt: fin.p2Amount, status: fin.p2Status },
+    { label: 'P3', amt: fin.p3Amount, status: fin.p3Status },
+  ];
+
+  const pChips = payments.map(p => {
+    if (!p.amt) return `<div class="payment-chip p-empty"><div class="p-label">${p.label}</div><div class="p-amt">—</div></div>`;
+    const cls = paymentClass(p.status);
+    const ico = paymentIcon(p.status);
+    return `<div class="payment-chip ${cls}">
+      <div class="p-label">${p.label}</div>
+      <div class="p-amt">$${fmt(p.amt)}</div>
+      <div class="p-status">${ico} ${p.status || '—'}</div>
+    </div>`;
+  }).join('');
+
+  const outClass = outstanding > 0 ? 'outstanding' : 'paid';
+
+  return `
+    <div class="fin-block">
+      <div class="fin-row">
+        <span class="fin-label">Contract Total</span>
+        <span class="fin-value">$${fmt(contract)}</span>
+      </div>
+      <div class="fin-row">
+        <span class="fin-label">Collected</span>
+        <span class="fin-value paid">$${fmt(collected)}</span>
+      </div>
+      <div class="fin-row">
+        <span class="fin-label">Outstanding</span>
+        <span class="fin-value ${outClass}">$${fmt(outstanding)}</span>
+      </div>
+      <div class="payments-row">${pChips}</div>
+    </div>`;
+}
+
+// ── FINANCE TAB ─────────────────────────────────────────────────
+function renderFinance() {
+  const clients = allClients.filter(c => c.finance && c.finance.contractTotal > 0);
+
+  if (clients.length === 0) {
+    document.getElementById('fin-list').innerHTML = '<div class="empty-state">No billing data available.</div>';
+    return;
+  }
+
+  // Sort by outstanding descending
+  const sorted = [...clients].sort((a, b) => (b.finance.outstanding || 0) - (a.finance.outstanding || 0));
+
+  document.getElementById('fin-list').innerHTML = sorted.map(c => {
+    const fin         = c.finance;
+    const contract    = fin.contractTotal || 0;
+    const outstanding = fin.outstanding   || 0;
+    const collected   = contract - outstanding;
+    const pct         = contract > 0 ? Math.round((collected / contract) * 100) : 0;
+
+    const badgeCls = outstanding === 0 ? 'badge-clear' : 'badge-owed';
+    const badgeTxt = outstanding === 0 ? '✓ Paid' : '$' + fmt(outstanding) + ' owed';
+
+    return `
+      <div class="fin-card">
+        <div class="fin-card-header">
+          <div>
+            <div class="fin-card-org">${c.org}</div>
+            <div class="fin-card-total">Contract: $${fmt(contract)}</div>
+          </div>
+          <div class="outstanding-badge ${badgeCls}">${badgeTxt}</div>
+        </div>
+        <div class="collected-bar-wrap">
+          <div class="collected-label">
+            <span>Collected: $${fmt(collected)}</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="collected-bar">
+            <div class="collected-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── UTILS ────────────────────────────────────────────────────────
+function toggleCard(el) {
+  el.classList.toggle('expanded');
+}
+
+function statusPillClass(s) {
+  const m = {
+    'New Client':   'pill-new',
+    'In Progress':  'pill-progress',
+    'Under Review': 'pill-review',
+    'Complete':     'pill-complete',
+    'On Hold':      'pill-hold',
+  };
+  return m[s] || 'pill-hold';
+}
+
+function overallColor(pct) {
+  if (pct >= 80) return '#2E6B45';
+  if (pct >= 50) return '#C9731A';
+  return '#1E4A72';
+}
+
+function paymentClass(status) {
+  if (!status) return 'p-empty';
+  if (status.includes('Received')) return 'p-received';
+  if (status.includes('Overdue'))  return 'p-overdue';
+  return 'p-pending';
+}
+
+function paymentIcon(status) {
+  if (!status) return '';
+  if (status.includes('Received')) return '✅';
+  if (status.includes('Overdue'))  return '⚠️';
+  if (status.includes('Due Soon')) return '📅';
+  return '⏳';
+}
+
+function fmt(n) {
+  if (!n && n !== 0) return '0';
+  return Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+</script>
+</body>
+</html>
